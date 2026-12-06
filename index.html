@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mruczek English</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a space adventure for an 8-year-old; cheerful, big, never babyish.
+   IDEA: a star chart Mruczek flies across; every planet is one set of workbook words.
+   PICTURE: the winding planet map itself, with Mruczek the astronaut cat as guide.
+   COLOUR and TYPE: deep space indigo, violet panels, coral action, gold fish coins; Baloo 2 + Nunito.
+   LAYOUT: one column up to 760px; map scrolls; games fill the screen with huge tap targets. */
+:root{color-scheme:dark;--bg:#16113a;--bg2:#211a52;--panel:#2b2266;--line:#463b93;--ink:#fff7ec;--mute:#c9c0f2;--coral:#ff6f59;--gold:#ffc94a;--teal:#3dd6c4;--bad:#ff5d73;--ok:#4be3a0}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(1px 1px at 20% 30%,#fff8 50%,transparent 51%) 0 0/120px 140px,radial-gradient(1.5px 1.5px at 70% 80%,#fff6 50%,transparent 51%) 0 0/170px 190px,var(--bg);color:var(--ink);font:17px/1.5 Nunito,ui-rounded,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Baloo 2",ui-rounded,system-ui,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:18px;min-height:48px;padding:10px 18px;background:var(--panel)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input,select{font:inherit;font-size:20px;color:var(--ink);background:#120d30;border:2px solid var(--line);border-radius:14px;padding:12px 14px;width:100%}
+.wrap{max-width:760px;margin:0 auto;padding:12px 14px 40px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:8px 14px;background:#16113aee;backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.top .name{font-family:"Baloo 2";font-size:22px;font-weight:800;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.coin{display:flex;align-items:center;gap:6px;font-weight:800;color:var(--gold);white-space:nowrap}
+.icon-btn{min-width:48px;padding:8px;background:transparent;border:2px solid var(--line)}
+.cat{width:64px;height:64px;flex:none}
+.bubble{position:relative;background:var(--ink);color:#2a2160;border-radius:18px;padding:10px 14px;font-weight:700}
+.guide{display:flex;align-items:center;gap:10px;margin:10px 0 6px}
+.cta{background:var(--coral);color:#fff;font-weight:800;font-size:19px;box-shadow:0 4px 0 #b8402f}
+.cta:active{transform:translateY(3px);box-shadow:0 1px 0 #b8402f}
+.ghost{background:transparent;border:2px solid var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:22px;padding:16px}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+</style>
+<style>
+#stars{position:fixed;inset:0;z-index:-1;pointer-events:none}
+#stars i{position:absolute;border-radius:50%;background:#fff;opacity:.3;animation:tw 4s ease-in-out infinite}
+@keyframes tw{50%{opacity:1;transform:scale(1.4)}}
+body.onplanet{background:radial-gradient(1px 1px at 20% 30%,#fff8 50%,transparent 51%) 0 0/120px 140px,linear-gradient(180deg,#0b0826 0%,#1d1650 55%,color-mix(in srgb,var(--tint) 55%,#16113a) 100%) fixed}
+#ground{position:fixed;left:0;right:0;bottom:0;height:120px;z-index:0;pointer-events:none}
+#ground svg{width:100%;height:100%;display:block}
+body.onplanet .wrap{padding-bottom:150px}
+.wrap{position:relative;z-index:1}
+.scene{position:relative;height:clamp(210px,46vw,320px);border-radius:26px;overflow:hidden;margin:6px 0 14px;box-shadow:0 10px 30px #0007;border:2px solid #ffffff22}
+.scene>svg{position:absolute;inset:0;width:100%;height:100%}
+.scene .bubble{position:absolute;top:12px;left:12px;right:12px;max-width:440px;font-size:16px}
+.glass,body.onplanet .step,body.onplanet .prompt,body.onplanet .wcard,body.onplanet .card{background:#1a1442cc;backdrop-filter:blur(4px)}
+.path::before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:3px dashed #ffffff26}
+.node{position:relative}
+.rkt{position:absolute;width:34px!important;height:56px!important;left:56px;top:-18px;transform:rotate(25deg);animation:bob 1.6s ease-in-out infinite;filter:none!important}
+.node:nth-child(even) .rkt{left:auto;right:56px;transform:rotate(-25deg)}
+.flyfish{position:fixed;z-index:70;font-size:32px;pointer-events:none}
+.spark{position:fixed;z-index:69;width:8px;height:8px;border-radius:50%;background:var(--gold);pointer-events:none}
+.conf{position:fixed;top:0;z-index:70;width:10px;height:14px;border-radius:3px;pointer-events:none}
+</style>
+<style>
+.walker{position:absolute;z-index:3;transform-origin:50% 100%;margin-left:-40px;aspect-ratio:140/112;pointer-events:none}
+.walker.tap{pointer-events:auto;cursor:pointer}
+.walker .flip,.walker svg{width:100%;height:100%;display:block}
+.walker .tail{animation:wag 1.4s ease-in-out infinite}
+@keyframes wag{50%{transform:rotate(12deg)}}
+.walker.walking .l1,.walker.walking .l4{animation:stepA .36s ease-in-out infinite alternate}
+.walker.walking .l2,.walker.walking .l3{animation:stepA .36s ease-in-out infinite alternate-reverse}
+@keyframes stepA{from{transform:rotate(-20deg)}to{transform:rotate(20deg)}}
+.walker.walking .flip svg{animation:bounce .36s ease-in-out infinite alternate}
+@keyframes bounce{to{transform:translateY(-3%)}}
+#ground .walker{bottom:40px}
+.hub{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 4px}
+.hub button{display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px;background:#1a1442cc;border:2px solid var(--line);min-height:84px}
+.hub svg{width:60px;height:60px;flex:none}
+.hub b{display:block;font-family:"Baloo 2";font-size:19px;line-height:1.1}
+.hub small{color:var(--mute);font-size:13px}
+.shopico{font-size:40px;width:60px;text-align:center;flex:none}
+@media(max-width:420px){.hub{grid-template-columns:1fr}}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.item{display:grid;justify-items:center;gap:6px;padding:12px 10px;background:var(--bg2);border:2px solid var(--line);border-radius:20px;text-align:center}
+.item.worn{border-color:var(--ok)}
+.item.locked{opacity:.55}
+.item .pv{height:96px;width:100%;display:grid;place-items:center}
+.item .pv svg{height:96px;width:auto;max-width:100%}
+.item .pv.emo{font-size:60px}
+.item b{font-size:16px;line-height:1.2}
+.item button{width:100%}
+button:disabled{opacity:.6;cursor:default}
+.homeScene{position:relative;height:clamp(320px,78vw,460px);border-radius:26px;overflow:hidden;margin:10px 0;border:2px solid #ffffff22;box-shadow:0 10px 30px #0007}
+.homeScene>svg{position:absolute;inset:0;width:100%;height:100%}
+.homeScene .ground{position:absolute;left:0;right:0;top:46%;bottom:0}
+.homeScene .walker{z-index:70}
+.homeScene .bubble{position:absolute;top:12px;left:12px;right:12px;max-width:460px;font-size:16px;z-index:5}
+.placed{position:absolute;transform:translate(-50%,-80%);background:none;border:0;padding:0;min-height:0;line-height:1;filter:drop-shadow(0 6px 4px #0006)}
+.tray{display:flex;gap:8px;overflow-x:auto;padding:4px 0}
+.titem{flex:none;display:grid;justify-items:center;gap:2px;min-width:88px;background:var(--bg2);border:2px solid var(--line)}
+.titem span{font-size:34px;line-height:1.1}.titem small{font-size:12px;color:var(--mute)}
+.titem.on{border-color:var(--gold);background:#3a2f12}
+</style>
+<div id="ground" aria-hidden="true"></div>
+<header class="top" id="top"></header>
+
+<style>
+.lesson{margin:26px 0 6px;display:flex;align-items:baseline;gap:10px}
+.lesson h2{font-size:26px}
+.lesson span{color:var(--mute);font-size:15px}
+.path{position:relative;padding:4px 0}
+.node{display:flex;align-items:center;gap:14px;width:min(380px,92%);margin:6px 0;padding:8px;border-radius:24px;background:transparent;text-align:left;min-height:96px}
+.node:nth-child(even){margin-left:auto;flex-direction:row-reverse;text-align:right}
+.node svg{width:84px;height:84px;flex:none;filter:drop-shadow(0 6px 10px #0008)}
+.node b{display:block;font-family:"Baloo 2";font-size:21px;line-height:1.1}
+.node small{color:var(--mute);font-size:14px}
+.node.locked{opacity:.45}
+.node.current svg{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.review{display:flex;align-items:center;gap:12px;width:100%;background:linear-gradient(90deg,#2f6f5f,#2b2266);border:2px solid var(--teal);text-align:left;margin-top:12px}
+</style>
+<main class="wrap" id="app"><p class="mute">Ładowanie…</p></main>
+
+<style>
+.steps{display:grid;gap:10px;margin-top:14px}
+.step{display:flex;align-items:center;gap:14px;text-align:left;padding:14px 16px;background:var(--bg2);border:2px solid var(--line);min-height:76px}
+.step .n{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--panel);font-weight:800;flex:none}
+.step.done .n{background:var(--ok);color:#10301f}
+.step.lockd{opacity:.45}
+.step b{font-size:19px;display:block}
+.step.check{border-color:var(--gold)}
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+.wcard{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 8px;background:var(--bg2);border:1px solid var(--line);text-align:center;min-height:130px}
+.wcard .e{font-size:40px;line-height:1.1;min-height:44px}
+.wcard b{font-size:19px}
+.wcard small{color:var(--mute);font-size:14px}
+.rule{white-space:pre-line;font-size:19px;line-height:1.6}
+</style>
+
+<style>
+.game{display:flex;flex-direction:column;gap:14px;margin-top:6px}
+.bar{height:14px;border-radius:9px;background:#120d30;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--gold));transition:width .3s}
+.prompt{text-align:center;padding:18px 12px;border-radius:24px;background:var(--bg2);border:1px solid var(--line)}
+.prompt .e{font-size:72px;line-height:1.1}
+.prompt .pl{font-size:26px;font-weight:800}
+.prompt .q{font-family:"Baloo 2";font-size:clamp(24px,6vw,34px);line-height:1.25}
+.say{background:var(--teal);color:#0f2f2a;font-weight:800;border-radius:50%;width:72px;height:72px;font-size:30px;padding:0;margin:6px auto 0;display:grid;place-items:center}
+.opts{display:grid;gap:10px}
+.opt{font-size:22px;font-weight:800;min-height:68px;background:var(--panel);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;gap:10px}
+.opt .e{font-size:32px}
+.opt.good{background:var(--ok);color:#10301f;border-color:var(--ok)}
+.opt.wrong{background:var(--bad);border-color:var(--bad)}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.slots{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;min-height:56px}
+.slot{width:40px;height:52px;border-bottom:4px solid var(--mute);display:grid;place-items:center;font-size:30px;font-weight:800;font-family:"Baloo 2"}
+.slot.sp{width:16px;border:0}
+.tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.tile{width:56px;height:60px;font-size:28px;font-weight:800;padding:0;background:var(--gold);color:#3a2a00;box-shadow:0 4px 0 #b88a1e}
+.tile.used{visibility:hidden}
+.fb{text-align:center;font-weight:800;font-size:20px;min-height:30px}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}
+.chomp{animation:chomp .5s}
+@keyframes chomp{40%{transform:scale(1.2) rotate(-6deg)}}
+</style>
+
+<style>
+.result{text-align:center;display:grid;gap:14px;justify-items:center;margin-top:20px}
+.score{font-family:"Baloo 2";font-size:64px;font-weight:800;line-height:1}
+.missed{display:grid;gap:8px;width:100%;text-align:left}
+.missed div{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;background:var(--bg2);border-radius:14px}
+.pin{display:grid;gap:12px;max-width:320px;margin:40px auto;text-align:center}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:10px 0 14px}
+.tabs button{flex:none;min-height:44px;background:transparent;border:2px solid var(--line)}
+.tabs button.on{background:var(--ink);color:#2a2160;border-color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.kpi{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
+.kpi b{display:block;font-family:"Baloo 2";font-size:32px;line-height:1.1}
+.kpi span{color:var(--mute);font-size:14px}
+.sec{margin-top:22px}
+.sec h3{font-size:22px;margin-bottom:8px}
+.list{display:grid;gap:8px}
+.li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;padding:10px 14px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;font-size:15px}
+.li b{font-size:16px}
+.chip{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:800;white-space:nowrap}
+.c-known{background:var(--ok);color:#10301f}.c-learning{background:var(--gold);color:#3a2a00}.c-new{background:var(--panel);color:var(--mute)}.c-fail{background:var(--bad)}.c-lock{background:#0006;color:var(--mute)}
+.days{display:grid;gap:6px}
+.day{display:grid;grid-template-columns:72px 1fr 52px;gap:8px;align-items:center;font-size:14px}
+.day i{display:block;height:14px;border-radius:7px;background:var(--teal)}
+.day em{font-style:normal;text-align:right;white-space:nowrap}
+.mini{min-height:40px;padding:6px 12px;font-size:14px;border-radius:12px}
+textarea{width:100%;min-height:120px;font:13px/1.4 ui-monospace,monospace;background:#120d30;color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:10px}
+label.tog{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;background:var(--bg2);border-radius:14px}
+label.tog input{width:28px;height:28px}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="mruczek" viewBox="0 0 100 100">
+      <circle cx="50" cy="52" r="44" fill="#bfe9ff" opacity=".25" stroke="#e8f7ff" stroke-width="3"/>
+      <path d="M24 40 L30 14 L44 32 Z" fill="#3b3550"/><path d="M76 40 L70 14 L56 32 Z" fill="#3b3550"/>
+      <path d="M29 37 L32 22 L40 33 Z" fill="#ff9eb5"/><path d="M71 37 L68 22 L60 33 Z" fill="#ff9eb5"/>
+      <ellipse cx="50" cy="56" rx="30" ry="27" fill="#3b3550"/>
+      <path d="M50 44 C38 52 34 70 50 82 C66 70 62 52 50 44 Z" fill="#fff"/>
+      <ellipse cx="39" cy="53" rx="6" ry="7" fill="#c8f56a"/><ellipse cx="61" cy="53" rx="6" ry="7" fill="#c8f56a"/>
+      <ellipse cx="39" cy="54" rx="2.4" ry="5" fill="#1b1630"/><ellipse cx="61" cy="54" rx="2.4" ry="5" fill="#1b1630"/>
+      <path d="M46 63 L54 63 L50 67 Z" fill="#ff7a9a"/>
+      <path d="M50 67 Q46 72 42 70 M50 67 Q54 72 58 70" stroke="#1b1630" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M30 64 L14 61 M30 68 L15 70 M70 64 L86 61 M70 68 L85 70" stroke="#e8e4f5" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M22 26 Q30 12 46 10" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>
+    </symbol>
+    <symbol id="rocket" viewBox="0 0 60 100">
+      <path d="M22 76 Q30 104 38 76 Z" fill="#ffc94a"><animate attributeName="d" values="M22 76 Q30 104 38 76 Z;M22 76 Q30 94 38 76 Z;M22 76 Q30 104 38 76 Z" dur=".5s" repeatCount="indefinite"/></path>
+      <path d="M25 76 Q30 92 35 76 Z" fill="#ff6f59"/>
+      <path d="M16 50 L3 80 L17 73 Z" fill="#ff6f59"/><path d="M44 50 L57 80 L43 73 Z" fill="#ff6f59"/>
+      <path d="M30 3 C45 18 47 42 44 72 L16 72 C13 42 15 18 30 3 Z" fill="#f2efff"/>
+      <path d="M30 3 C45 18 47 42 44 72 L38 72 C40 42 38 18 30 3 Z" fill="#000" opacity=".12"/>
+      <path d="M21 14 Q30 8 39 14" stroke="#ff6f59" stroke-width="5" fill="none"/>
+      <circle cx="30" cy="38" r="9" fill="#7ad3ff" stroke="#3b3550" stroke-width="3"/><circle cx="27" cy="35" r="3" fill="#fff" opacity=".8"/>
+      <rect x="21" y="72" width="18" height="6" rx="2" fill="#6b6a8a"/>
+      <path d="M30 58 L30 72" stroke="#ff6f59" stroke-width="4"/>
+    </symbol>
+  </defs>
+</svg>
+
+<script src="words.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
