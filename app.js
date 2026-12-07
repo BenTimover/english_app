@@ -282,7 +282,7 @@ function confetti() {
 })();
 
 // ================= shop catalog =================
-// Priced for the whole book: expected earnings ≈ 2,600 fish; catalog total ≈ 2,980.
+// Priced for the whole book: expected earnings ≈ 3,000 fish (incl. pre-test fish and game bonuses); catalog total ≈ 3,450.
 // "star" = planets passed before the item can be bought, to spread purchases over the book.
 const SHOP = [
   { id: "skin:mruczek", cat: "skin", name: "Mruczek", price: 0, star: 0, sk: { f: "#6f6a86", b: "#ffffff", e: "#c8f56a" } },
@@ -298,6 +298,8 @@ const SHOP = [
   { id: "hat:glasses", cat: "hat", name: "Okulary", price: 50, star: 3 },
   { id: "hat:alien", cat: "hat", name: "Czułki kosmity", price: 70, star: 4 },
   { id: "hat:pirate", cat: "hat", name: "Kapelusz pirata", price: 90, star: 7 },
+  { id: "hat:santa", cat: "hat", name: "Czapka Mikołaja", price: 60, star: 5 },
+  { id: "hat:phones", cat: "hat", name: "Słuchawki", price: 55, star: 6 },
   { id: "hat:crown", cat: "hat", name: "Korona", price: 150, star: 12 },
   { id: "rocket:std", cat: "rocket", name: "Biała rakieta", price: 0, star: 0, rk: { b: "#f2efff", a: "#ff6f59" } },
   { id: "rocket:red", cat: "rocket", name: "Czerwona strzała", price: 40, star: 2, rk: { b: "#ff6f59", a: "#ffffff" } },
@@ -314,6 +316,12 @@ const SHOP = [
   { id: "home:rainbow", cat: "home", name: "Tęcza", price: 110, star: 12, e: "🌈" },
   { id: "home:telescope", cat: "home", name: "Teleskop", price: 120, star: 10, e: "🔭" },
   { id: "home:beach", cat: "home", name: "Plaża", price: 150, star: 15, e: "🏖️" },
+  { id: "home:mushroom", cat: "home", name: "Grzybek", price: 25, star: 1, e: "🍄" },
+  { id: "home:xmas", cat: "home", name: "Choinka", price: 45, star: 2, e: "🎄" },
+  { id: "home:cactus", cat: "home", name: "Kaktus", price: 30, star: 4, e: "🌵" },
+  { id: "home:tent", cat: "home", name: "Namiot", price: 65, star: 9, e: "⛺" },
+  { id: "home:volcano", cat: "home", name: "Wulkan", price: 90, star: 13, e: "🌋" },
+  { id: "home:wheel", cat: "home", name: "Diabelski młyn", price: 100, star: 16, e: "🎡" },
   { id: "home:castle", cat: "home", name: "Zamek", price: 300, star: 22, e: "🏰" }
 ];
 const SHOPI = {}; SHOP.forEach(x => SHOPI[x.id] = x);
@@ -330,6 +338,8 @@ function hatFront(h) {
     "hat:glasses": `<ellipse cx="39" cy="53" rx="9" ry="7" fill="#1b1630"/><ellipse cx="61" cy="53" rx="9" ry="7" fill="#1b1630"/><path d="M48 52 L52 52" stroke="#1b1630" stroke-width="3"/><path d="M34 50 l4 -2" stroke="#fff8" stroke-width="2"/>`,
     "hat:alien": `<path d="M40 30 L33 8 M60 30 L67 8" stroke="#7ddc5b" stroke-width="3"/><circle cx="33" cy="8" r="5" fill="#7ddc5b"/><circle cx="67" cy="8" r="5" fill="#7ddc5b"/>`,
     "hat:pirate": `<path d="M22 38 Q50 2 78 38 Q50 28 22 38 Z" fill="#1b1630"/><circle cx="50" cy="24" r="4.5" fill="#fff"/><path d="M46 30 L54 30" stroke="#fff" stroke-width="2"/>`,
+    "hat:santa": `<path d="M26 34 Q44 2 78 20 L72 34 Z" fill="#e63946"/><ellipse cx="50" cy="35" rx="27" ry="6" fill="#fff"/><circle cx="79" cy="20" r="6" fill="#fff"/>`,
+    "hat:phones": `<path d="M22 54 Q50 0 78 54" stroke="#1b1630" stroke-width="6" fill="none"/><rect x="14" y="44" width="12" height="20" rx="5" fill="#ff6f59"/><rect x="74" y="44" width="12" height="20" rx="5" fill="#ff6f59"/>`,
     "hat:crown": `<path d="M31 34 L35 14 L43 26 L50 9 L57 26 L65 14 L69 34 Z" fill="#ffc94a" stroke="#b8860b" stroke-width="1.5"/><circle cx="50" cy="28" r="3" fill="#ff5fa2"/>`
   })[h] || "";
 }
@@ -340,6 +350,8 @@ function hatSide(h) {
     "hat:glasses": `<ellipse cx="99" cy="45" rx="6" ry="5" fill="#1b1630"/><ellipse cx="113" cy="45" rx="6" ry="5" fill="#1b1630"/><path d="M105 44 L107 44" stroke="#1b1630" stroke-width="2"/>`,
     "hat:alien": `<path d="M98 30 L91 10 M110 28 L117 8" stroke="#7ddc5b" stroke-width="3"/><circle cx="91" cy="10" r="4.5" fill="#7ddc5b"/><circle cx="117" cy="8" r="4.5" fill="#7ddc5b"/>`,
     "hat:pirate": `<path d="M80 36 Q104 2 128 36 Q104 26 80 36 Z" fill="#1b1630"/><circle cx="104" cy="22" r="4" fill="#fff"/>`,
+    "hat:santa": `<path d="M84 32 Q100 2 130 16 L124 32 Z" fill="#e63946"/><ellipse cx="104" cy="32" rx="22" ry="4.5" fill="#fff"/><circle cx="131" cy="16" r="5" fill="#fff"/>`,
+    "hat:phones": `<path d="M86 46 Q104 10 122 46" stroke="#1b1630" stroke-width="5" fill="none"/><ellipse cx="97" cy="46" rx="6" ry="9" fill="#ff6f59"/>`,
     "hat:crown": `<path d="M88 32 L92 15 L98 26 L104 10 L110 26 L116 15 L120 32 Z" fill="#ffc94a" stroke="#b8860b" stroke-width="1.5"/>`
   })[h] || "";
 }
@@ -625,8 +637,8 @@ function startGame(p, g) {
   const items = shuffle(practiceItems(p));
   const titles = { listen: "Nakarm Mruczka", spell: "Literkowy deszcz", type: "Most do gwiazd", gpick: "Wybierz dobrze", gtype: "Napisz sama" };
   runQuiz({ title: titles[g], mode: "game", pid: p.id, qs: items.map(it => ({ t: g, it })),
-    done: r => { ps(p.id).games[g] = (ps(p.id).games[g] || 0) + 1; log("game", p.id, { g, right: r.filter(x => x.ok).length, total: r.length }); save();
-      showResult({ title: "Koniec gry!", r, back: () => go({ view: "planet", id: p.id }) }); } });
+    done: r => { ps(p.id).games[g] = (ps(p.id).games[g] || 0) + 1; addFish(3); log("game", p.id, { g, right: r.filter(x => x.ok).length, total: r.length }); save();
+      showResult({ title: "Koniec gry!", r, bonus: 3, back: () => go({ view: "planet", id: p.id }) }); } });
 }
 function startCheck(p) {
   let qs;
@@ -690,8 +702,8 @@ function answer(Q, ok, extra) {
   const wasKnown = S.words[q.it.key] && S.words[q.it.key].box >= 3;
   if (Q.mode !== "pre") record(q.it.key, ok, Q.mode === "game" ? "game" : "check");
   else record(q.it.key, ok, "pre");
-  // Harder work pays more: games 1 (0 for words already known), checks 2, rescue missions 3.
-  const gain = !ok || Q.mode === "pre" ? 0 : Q.mode === "review" ? 3 : Q.mode === "check" ? 2 : wasKnown ? 0 : 1;
+  // Pre-test 1 per word she already knows; games 1 (0 for known words, but +3 for finishing a game); checks 2; rescue missions 3.
+  const gain = !ok ? 0 : Q.mode === "pre" ? 1 : Q.mode === "review" ? 3 : Q.mode === "check" ? 2 : wasKnown ? 0 : 1;
   addFish(gain);
   const fb = $("#fb"), it = q.it;
   const right = it.kind === "w" ? it.en : it.a;
@@ -784,11 +796,12 @@ function showQ(Q) {
 }
 
 // ================= results =================
-function showResult({ title, r, check, back }) {
+function showResult({ title, r, check, back, bonus }) {
   const ok = r.filter(x => x.ok).length, wrong = r.filter(x => !x.ok);
   V = { view: "result" }; renderTop();
   let html = `<div class="result">${catSvg("cat")}<h1 style="font-size:36px">${esc(title)}</h1><div class="score">${ok}/${r.length}</div>`;
   if (check && check.passed && check.first) html += `<p>+20 🐟 i nowa planeta otwarta!</p>`;
+  if (bonus) html += `<p class="coin" style="font-size:20px">+${bonus} 🐟 za ukończenie gry!</p>`;
   if (check && !check.passed) html += `<p class="mute">Potrzeba ${Math.ceil(check.total * S.settings.passPct / 100)} z ${check.total}. Poćwicz słowa poniżej i spróbuj znowu.</p>`;
   if (wrong.length) html += `<div class="missed"><b>Do powtórki:</b>${wrong.map(x => { const it = x.q.it; return `<div><span>${it.kind === "w" ? (it.e ? it.e + " " : "") + "<b>" + esc(it.en) + "</b>" : esc(it.q.replace("___", "[" + it.a + "]"))}</span><span class="mute">${it.kind === "w" ? esc(it.pl) : ""}</span></div>`; }).join("")}</div>`;
   html += `<div class="row" style="justify-content:center">`;
