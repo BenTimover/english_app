@@ -553,6 +553,8 @@ function renderMap() {
   let html = `<div class="guide">${catSvg()}<div class="bubble">${esc(lines[Math.floor(Math.random() * lines.length)])}</div></div>`;
   html += `<div class="hub"><button id="hubHome"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="#c58bff" opacity=".2"/><circle cx="50" cy="50" r="34" fill="#c58bff"/><circle cx="40" cy="38" r="12" fill="#fff" opacity=".25"/><text x="50" y="62" font-size="34" text-anchor="middle">🏠</text></svg><span><b>Planeta Mruczka</b><small>Urządź swoją planetę</small></span></button>
     <button id="hubShop"><span class="shopico">🛍️</span><span><b>Sklep</b><small>🐟 ${S.coins} do wydania</small></span></button></div>`;
+  if (stars() > 0) { const left = Math.max(0, MIX_PAID_PER_DAY - mixToday().n);
+    html += `<button class="review mix" id="mixBtn"><span style="font-size:34px">🏁</span><span><b class="big" style="font-size:21px">Kosmiczny maraton</b><br><span class="small">Słowa ze wszystkich zdobytych planet. ${left ? "Dziś jeszcze " + left + "× z rybkami 🐟" : "Dziś już bez rybek – ale ćwiczyć można!"}</span></span></button>`; }
   if (due) html += `<button class="review" id="reviewBtn"><span style="font-size:34px">🛟</span><span><b class="big" style="font-size:21px">Misja ratunkowa</b><br><span class="small">${due} ${due === 1 ? "słowo ucieka" : "słów ucieka"} z dawnych planet. Złap je!</span></span></button>`;
   const lessons = [...new Set(PL.map(p => p.lesson))];
   lessons.forEach(L => {
@@ -571,6 +573,7 @@ function renderMap() {
     flyTo(b.querySelector("svg"), () => go({ view: "planet", id }));
   });
   const rb = $("#reviewBtn"); if (rb) rb.onclick = startReview;
+  const mb = $("#mixBtn"); if (mb) mb.onclick = startMarathon;
   $("#hubHome").onclick = () => go({ view: "home" });
   $("#hubShop").onclick = () => go({ view: "shop" });
   if (cloud === "on") cloudPull(false).then(ch => { if (ch && V.view === "map") render(); });
@@ -673,6 +676,28 @@ function startReview() {
       showResult({ title: "Misja zakończona!", r, back: () => go({ view: "map" }) }); } });
 }
 
+// ================= Kosmiczny maraton: mixed practice from all passed planets =================
+const MIX_WORLD = { color: "#ffc94a" };
+const MIX_PAID_PER_DAY = 3;
+function mixToday() { const d = dayKey(now()); if (!S.mix || S.mix.day !== d) S.mix = { day: d, n: 0 }; return S.mix; }
+function startMarathon() {
+  const pool = PL.filter(p => ps(p.id).passed).flatMap(p => PITEMS[p.id]);
+  if (!pool.length) return;
+  // Weighted pick: mistakes, not-yet-known words and long-unseen words come up more often.
+  const weight = it => { const w = S.words[it.key]; if (!w) return 4; return 1 + Math.min(w.wrong, 5) * 2 + (w.box < 3 ? 3 : 0) + Math.min((now() - (w.last || 0)) / DAY / 7, 3); };
+  const left = pool.slice(), picked = [];
+  while (picked.length < 15 && left.length) {
+    const tot = left.reduce((s, it) => s + weight(it), 0); let r = Math.random() * tot, i = 0;
+    while (i < left.length - 1 && (r -= weight(left[i])) > 0) i++;
+    picked.push(left.splice(i, 1)[0]);
+  }
+  const paid = mixToday().n < MIX_PAID_PER_DAY, vt = ["type", "listen", "type", "pl2en", "spell"];
+  runQuiz({ title: "Kosmiczny maraton", mode: "mix", paid, qs: shuffle(picked).map((it, i) => ({ t: it.kind === "g" ? (i % 2 ? "gpick" : "gtype") : vt[i % 5], it })),
+    done: r => { const m = mixToday(); m.n++; if (paid) addFish(5);
+      log("mix", null, { right: r.filter(x => x.ok).length, total: r.length, paid }); save();
+      showResult({ title: "Maraton ukończony!", r, bonus: paid ? 5 : 0, note: paid ? "" : "Dziś maratony już nie dają rybek – Mruczek jest zmęczony. Ale ćwiczenie i tak się liczy!", back: () => go({ view: "map" }) }); } });
+}
+
 // ================= quiz runner =================
 function options(it, n = 3) {
   const pool = (it.kind === "w" ? PITEMS[it.pid] : []).filter(x => x.key !== it.key && x.pl !== it.pl);
@@ -695,7 +720,7 @@ function checkTyped(val, it) {
 }
 function runQuiz(cfg) {
   const Q = { ...cfg, i: 0, res: [] };
-  V = { view: "quiz", Q }; renderTop(); setWorld(Q.pid ? PL[PIDX[Q.pid]] : REVIEW_WORLD, true); showQ(Q); window.scrollTo(0, 0);
+  V = { view: "quiz", Q }; renderTop(); setWorld(Q.pid ? PL[PIDX[Q.pid]] : Q.mode === "mix" ? MIX_WORLD : REVIEW_WORLD, true); showQ(Q); window.scrollTo(0, 0);
 }
 function answer(Q, ok, extra) {
   const q = Q.qs[Q.i]; Q.res.push({ q, ok, it: q.it });
@@ -703,7 +728,7 @@ function answer(Q, ok, extra) {
   if (Q.mode !== "pre") record(q.it.key, ok, Q.mode === "game" ? "game" : "check");
   else record(q.it.key, ok, "pre");
   // Pre-test 1 per word she already knows; games 1 (0 for known words, but +3 for finishing a game); checks 2; rescue missions 3.
-  const gain = !ok ? 0 : Q.mode === "pre" ? 1 : Q.mode === "review" ? 3 : Q.mode === "check" ? 2 : wasKnown ? 0 : 1;
+  const gain = !ok ? 0 : Q.mode === "pre" ? 1 : Q.mode === "review" ? 3 : Q.mode === "check" ? 2 : Q.mode === "mix" ? (Q.paid ? 1 : 0) : wasKnown ? 0 : 1;
   addFish(gain);
   const fb = $("#fb"), it = q.it;
   const right = it.kind === "w" ? it.en : it.a;
@@ -796,12 +821,13 @@ function showQ(Q) {
 }
 
 // ================= results =================
-function showResult({ title, r, check, back, bonus }) {
+function showResult({ title, r, check, back, bonus, note }) {
   const ok = r.filter(x => x.ok).length, wrong = r.filter(x => !x.ok);
   V = { view: "result" }; renderTop();
   let html = `<div class="result">${catSvg("cat")}<h1 style="font-size:36px">${esc(title)}</h1><div class="score">${ok}/${r.length}</div>`;
   if (check && check.passed && check.first) html += `<p>+20 🐟 i nowa planeta otwarta!</p>`;
   if (bonus) html += `<p class="coin" style="font-size:20px">+${bonus} 🐟 za ukończenie gry!</p>`;
+  if (note) html += `<p class="mute">${esc(note)}</p>`;
   if (check && !check.passed) html += `<p class="mute">Potrzeba ${Math.ceil(check.total * S.settings.passPct / 100)} z ${check.total}. Poćwicz słowa poniżej i spróbuj znowu.</p>`;
   if (wrong.length) html += `<div class="missed"><b>Do powtórki:</b>${wrong.map(x => { const it = x.q.it; return `<div><span>${it.kind === "w" ? (it.e ? it.e + " " : "") + "<b>" + esc(it.en) + "</b>" : esc(it.q.replace("___", "[" + it.a + "]"))}</span><span class="mute">${it.kind === "w" ? esc(it.pl) : ""}</span></div>`; }).join("")}</div>`;
   html += `<div class="row" style="justify-content:center">`;
@@ -872,9 +898,9 @@ function pOverview() {
     <div class="kpi"><b>🐟 ${S.coins}</b><span>fish now · earned ${S.earned || 0} · spent ${S.spent || 0}</span></div></div>`;
   h += `<div class="sec"><h3>"I'm done!" check</h3><div class="card">`;
   if (lastS) {
-    const games = lastLog.filter(l => l.type === "game"), cks = lastLog.filter(l => l.type === "check"), buys = lastLog.filter(l => l.type === "buy");
+    const games = lastLog.filter(l => l.type === "game"), cks = lastLog.filter(l => l.type === "check"), buys = lastLog.filter(l => l.type === "buy"), mixes = lastLog.filter(l => l.type === "mix" || l.type === "review");
     h += `<p style="margin:0 0 8px"><b>Last session:</b> ${fmtTime(lastS.start)} · <b>${mins(lastS.active)} min</b> active · ${lastS.answers} answers</p>`;
-    h += games.length || cks.length ? `<div class="list">${games.map(l => `<div class="li"><span>Game · ${esc(PL[PIDX[l.p]].name)} · ${esc(l.d.g)}</span><b>${l.d.right}/${l.d.total}</b></div>`).join("")}${cks.map(l => `<div class="li"><span>Check · ${esc(PL[PIDX[l.p]].name)}</span><span><b>${l.d.score}/${l.d.total}</b> <span class="chip ${l.d.passed ? "c-known" : "c-fail"}">${l.d.passed ? "passed" : "failed"}</span></span></div>`).join("")}${buys.map(l => `<div class="li"><span>Shop · ${esc(l.d.name)}</span><span class="mute">−${l.d.price} 🐟</span></div>`).join("")}</div>` : `<p class="mute small" style="margin:0">No finished game or check in this session.</p>`;
+    h += games.length || cks.length || buys.length || mixes.length ? `<div class="list">${games.map(l => `<div class="li"><span>Game · ${esc(PL[PIDX[l.p]].name)} · ${esc(l.d.g)}</span><b>${l.d.right}/${l.d.total}</b></div>`).join("")}${cks.map(l => `<div class="li"><span>Check · ${esc(PL[PIDX[l.p]].name)}</span><span><b>${l.d.score}/${l.d.total}</b> <span class="chip ${l.d.passed ? "c-known" : "c-fail"}">${l.d.passed ? "passed" : "failed"}</span></span></div>`).join("")}${buys.map(l => `<div class="li"><span>Shop · ${esc(l.d.name)}</span><span class="mute">−${l.d.price} 🐟</span></div>`).join("")}${lastLog.filter(l => l.type === "mix" || l.type === "review").map(l => `<div class="li"><span>${l.type === "mix" ? "Marathon" : "Rescue mission"}</span><b>${l.d.right}/${l.d.total}</b></div>`).join("")}</div>` : `<p class="mute small" style="margin:0">No finished game or check in this session.</p>`;
   } else h += `<p class="mute" style="margin:0">No sessions yet.</p>`;
   if (cur) h += `<p style="margin:12px 0 0"><b>Now on:</b> Lesson ${cur.lesson} · ${esc(cur.name)} · games ${(cur.kind === "vocab" ? ["listen", "spell", "type"] : ["gpick", "gtype"]).filter(g => curSt.games[g] > 0).length}/${cur.kind === "vocab" ? 3 : 2} · check attempts ${curSt.checks.length}</p>`;
   h += `</div></div><div class="sec"><h3>Last 7 days</h3><div class="days">${perDay.map(x => `<div class="day"><span>${new Date(x.d).toLocaleDateString("en-GB", { weekday: "short", day: "numeric" })}</span><i style="width:${x.ms ? Math.max(3, x.ms / maxMs * 100) : 0}%"></i><em>${mins(x.ms)} min</em></div>`).join("")}</div></div>`;
